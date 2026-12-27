@@ -8,7 +8,6 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
-from unittest.mock import patch
 from warehouse.core import catalog, load, connect, check
 from warehouse.demo import hourly, generate
 

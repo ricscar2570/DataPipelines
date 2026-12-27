@@ -1,0 +1,5 @@
+{"plays": 10000, "listening_ms": 1205005000, "rejected": 0, "bytes": 1277824, "load_s": 0.20616467299987562, "rows_s": 48504, "replay_s": 0.00482673300030001, "linux_peak_rss_kib": 17556}
+{"plays": 100000, "listening_ms": 12050050000, "rejected": 0, "bytes": 12778240, "load_s": 2.406684403998952, "rows_s": 41550, "replay_s": 0.05419876999985718, "linux_peak_rss_kib": 20548}
+{"plays": 1000000, "listening_ms": 120500500000, "rejected": 0, "bytes": 127782400, "load_s": 37.50168732900056, "rows_s": 26665, "replay_s": 0.523793548998583, "linux_peak_rss_kib": 20356}
+{"plays": 1000000, "listening_ms": 120500500000, "rejected": 0, "bytes": 127782400, "load_s": 32.7769362070012, "rows_s": 30509, "replay_s": 0.4247805390004942, "linux_peak_rss_kib": 20484}
+{"plays": 1000000, "listening_ms": 120500500000, "rejected": 0, "bytes": 127782400, "load_s": 29.147131181000077, "rows_s": 34308, "replay_s": 0.406044307999764, "linux_peak_rss_kib": 20268}

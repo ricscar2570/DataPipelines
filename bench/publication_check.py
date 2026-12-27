@@ -1,5 +1,6 @@
 """Integration with actual DuckDB + dbt and a failed release injected before the swap."""
 import hashlib
+import duckdb
 import subprocess
 import tempfile
 from pathlib import Path
@@ -41,7 +42,14 @@ def main():
         assert snapshot(target)==released
         parquet=Path(d)/"report-v1"
         manifest=export(target,parquet)
-        assert [m["rows"] for m in manifest.values()]==list(map(len,released))
+        names=("daily_activity","retention","artist_rank")
+        assert set(manifest)==set(names)
+        with duckdb.connect() as verify:
+            for name,rows in zip(names,released,strict=True):
+                file=parquet/(name+".parquet")
+                assert manifest[name]["rows"]==len(rows), (name,manifest[name],len(rows))
+                assert manifest[name]["sha256"]==hashlib.sha256(file.read_bytes()).hexdigest()
+                assert verify.execute("select * from read_parquet(?) order by all",[str(file)]).fetchall()==rows, name
         try:
             export(target,parquet)
         except FileExistsError:
