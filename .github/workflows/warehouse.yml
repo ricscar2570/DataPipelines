@@ -19,6 +19,7 @@ jobs:
       - run: pip install -r analytics/requirements.txt
       - run: python -m bench.analytics
       - run: python -m bench.publication_check
+      - run: bash bench/quickstart.sh
   orchestration:
     runs-on: ubuntu-latest
     timeout-minutes: 18

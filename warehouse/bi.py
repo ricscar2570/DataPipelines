@@ -19,13 +19,18 @@ def export(source, folder):
         for name in ("daily_activity","artist_rank","retention"):
             target=stage/(name+".parquet")
             db.sql("select * from "+name+" order by all").write_parquet(str(target),compression="zstd")
-            db.read_parquet(str(target)).create_view("restored",replace=True)
-            difference=db.sql(f"""(select * from {name} except all select * from restored)
-                                union all (select * from restored except all select * from {name})""")
+            difference=db.execute(f"""
+                WITH restored AS (SELECT * FROM read_parquet(?))
+                SELECT * FROM (
+                  (SELECT * FROM {name} EXCEPT ALL SELECT * FROM restored)
+                  UNION ALL
+                  (SELECT * FROM restored EXCEPT ALL SELECT * FROM {name})
+                ) AS differences LIMIT 1
+            """,[str(target)])
             if difference.fetchone() is not None:
                 raise RuntimeError("Parquet mismatch")
             with target.open("rb") as stream:
-                metadata[name]=dict(rows=db.sql("select count(*) from restored").fetchone()[0],
+                metadata[name]=dict(rows=db.execute("select count(*) from read_parquet(?)",[str(target)]).fetchone()[0],
                                     sha256=hashlib.file_digest(stream,"sha256").hexdigest())
         (stage/"manifest.json").write_text(json.dumps(metadata,indent=2)+"\n")
         stage.rename(folder)
