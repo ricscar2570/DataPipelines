@@ -4,6 +4,8 @@ from pathlib import Path
 
 import pendulum
 from airflow.models import DagBag
+# Register the FAB foreign keys before dag.test clears an earlier run.
+import airflow.providers.fab.auth_manager.models
 from warehouse.core import connect, check
 
 
