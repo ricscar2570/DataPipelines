@@ -195,3 +195,13 @@ pyrightconfig.json
 .ionide
 
 # End of https://www.toptal.com/developers/gitignore/api/visualstudiocode,python
+
+# Local warehouse, orchestration and analytics outputs
+.local/
+*.sqlite*
+*.duckdb*
+*.parquet
+analytics/target/
+analytics/logs/
+analytics/.user.yml
+analytics/dbt_packages/

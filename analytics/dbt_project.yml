@@ -1,0 +1,8 @@
+name: listening
+version: '1.0.0'
+profile: listening
+models:
+  listening:
+    +materialized: table
+    +contract:
+      enforced: true

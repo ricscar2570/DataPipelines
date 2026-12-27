@@ -1,0 +1,61 @@
+name: Warehouse verification
+on: [push, pull_request]
+permissions:
+  contents: read
+env:
+  AWS_EC2_METADATA_DISABLED: "true"
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r analytics/requirements.txt
+      - run: python -m bench.analytics
+      - run: python -m bench.publication_check
+      - run: bash bench/quickstart.sh
+  orchestration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/orchestration
+      AIRFLOW_HOME: ${{ github.workspace }}/.local/airflow
+      LISTENING_DB: ${{ github.workspace }}/.local/plays.sqlite
+      MART_PATH: ${{ github.workspace }}/.local/release.duckdb
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m venv "$RUNNER_TEMP/analytics"
+          export ANALYTICS_PYTHON="$RUNNER_TEMP/analytics/bin/python"
+          "$ANALYTICS_PYTHON" -m pip install -r analytics/requirements.txt
+          pip install apache-airflow==2.10.5 --constraint https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt
+          airflow db migrate
+          python -m bench.airflow_check
+  warehouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install coverage==7.13.3
+          coverage run -m unittest discover -s tests -v
+          coverage report --include='warehouse/core.py,warehouse/demo.py,warehouse/sparkify.py,warehouse/recovery.py,warehouse/__main__.py' --fail-under=95
+          python -m bench.load 1000000

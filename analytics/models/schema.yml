@@ -1,0 +1,41 @@
+version: 2
+sources:
+  - name: landing
+    schema: raw
+    tables:
+      - name: plays
+        description: Immutable accepted listens with a monotonic ingestion sequence.
+        columns:
+          - name: event_id
+            tests: [unique, not_null]
+          - name: day
+            tests: [not_null]
+          - name: plan
+            tests:
+              - accepted_values:
+                  values: ['free','paid']
+models:
+  - name: daily_activity
+    description: One UTC date and subscription tier. Only changed days are replaced.
+    columns:
+      - {name: day, data_type: date, tests: [not_null]}
+      - {name: plan, data_type: varchar, tests: [not_null]}
+      - {name: plays, data_type: bigint}
+      - {name: listeners, data_type: bigint}
+      - {name: listening_ms, data_type: bigint}
+      - {name: last_batch, data_type: bigint}
+  - name: artist_rank
+    description: Daily artist rank, deterministic ordering when play counts tie.
+    columns:
+      - {name: day, data_type: date}
+      - {name: artist, data_type: bigint, tests: [not_null]}
+      - {name: plays, data_type: bigint}
+      - {name: listening_ms, data_type: bigint}
+      - {name: position, data_type: bigint}
+  - name: retention
+    description: Monthly listener retention relative to the first observed month.
+    columns:
+      - {name: cohort, data_type: date}
+      - {name: months_since_join, data_type: bigint}
+      - {name: active_users, data_type: bigint}
+      - {name: retention, data_type: double, tests: [not_null]}
