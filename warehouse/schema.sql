@@ -39,3 +39,12 @@ CREATE VIEW IF NOT EXISTS daily_activity AS
  SELECT day,plan,count(*) AS plays,count(DISTINCT listener) AS listeners,
         sum(duration_ms) AS listening_ms,max(batch_seq) AS last_batch
  FROM plays GROUP BY day,plan;
+CREATE VIEW IF NOT EXISTS dim_time AS
+ SELECT ts_ms, datetime(ts_ms/1000,'unixepoch') AS utc_second,
+        CAST(strftime('%H',ts_ms/1000,'unixepoch') AS INTEGER) AS hour,
+        CAST(strftime('%d',ts_ms/1000,'unixepoch') AS INTEGER) AS day_of_month,
+        CAST(strftime('%W',ts_ms/1000,'unixepoch') AS INTEGER) AS week_monday,
+        CAST(strftime('%m',ts_ms/1000,'unixepoch') AS INTEGER) AS month,
+        CAST(strftime('%Y',ts_ms/1000,'unixepoch') AS INTEGER) AS year,
+        CAST(strftime('%w',ts_ms/1000,'unixepoch') AS INTEGER) AS weekday
+ FROM (SELECT DISTINCT ts_ms FROM fact_play);

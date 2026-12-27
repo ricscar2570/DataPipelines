@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 from warehouse.demo import hourly
+from warehouse.bi import export
 from warehouse.publish import publish
 from bench.analytics import snapshot
 
@@ -38,6 +39,16 @@ def main():
         else:
             raise AssertionError("replaced history allowed")
         assert snapshot(target)==released
+        parquet=Path(d)/"report-v1"
+        manifest=export(target,parquet)
+        assert [m["rows"] for m in manifest.values()]==list(map(len,released))
+        try:
+            export(target,parquet)
+        except FileExistsError:
+            pass
+        else:
+            raise AssertionError("existing report replaced")
+        print("PARQUET PASS",manifest)
         print("PUBLISH PASS: old release preserved, late January corrected, divergent input blocked")
 
 

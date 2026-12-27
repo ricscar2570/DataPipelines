@@ -1,0 +1,4 @@
+{"page":"Home"}
+{"page":"NextSong","userId":"1","sessionId":1,"itemInSession":1,"ts":1706745599999,"level":"free","artist":"Sample","song":"Winter","length":180}
+{"page":"NextSong","userId":"1","sessionId":2,"itemInSession":0,"ts":1706745600000,"level":"paid","artist":"Studio","song":"Sunrise","length":195}
+{"page":"NextSong","userId":"2","sessionId":3,"itemInSession":2,"ts":1706745630000,"level":"free","artist":"Sample","song":"Winter","length":180}
